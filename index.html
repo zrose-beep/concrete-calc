@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Concrete calculator</title>
+<meta name="claude:search" content="A field calculator for concrete crews to figure the last truck. Enter length, width and depth for each open area in feet and inches, and it adds up the cubic yards to order with a waste allowance. Big bilingual Spanish and English buttons on a concrete-grey and safety-orange layout, like a jobsite yardage calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceae6,#1b1c1d);--card:light-dark(#fff,#262729);--ink:light-dark(#17181a,#f1efea);--mut:light-dark(#5d6066,#a7a9ad);--line:light-dark(#d3d0ca,#3a3b3e);--acc:#f05a1a;--accink:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,.big,.lbl,button{font-family:"Barlow Condensed",Barlow,sans-serif}
+main{max-width:560px;margin:0 auto;padding:12px 14px 220px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+h1{font-size:34px;line-height:1.05;margin:6px 0 2px;font-weight:800}
+.sub{color:var(--mut);margin:0 0 14px;font-size:16px}
+</style>
+<h1>Concrete left to order<br><span style="color:var(--mut);font-weight:600">Concreto que falta</span></h1>
+<p class="sub">Measure each open area. / Mide cada área abierta.</p>
+
+<style>
+.area{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.top b{font-family:"Barlow Condensed";font-size:24px}
+.top span{color:var(--mut);font-size:17px;font-weight:700}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end;margin-bottom:8px}
+.lbl{font-size:20px;font-weight:800;line-height:1}
+.lbl small{display:block;font-size:14px;font-weight:600;color:var(--mut)}
+label{display:block;font-size:13px;color:var(--mut);font-weight:700;text-align:center}
+input{width:100%;height:56px;font:700 26px Barlow,sans-serif;text-align:center;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus{outline:3px solid var(--acc);border-color:var(--acc)}
+.del{background:none;border:0;color:var(--mut);font-size:17px;min-height:44px;padding:0 6px;text-decoration:underline}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.add{width:100%;min-height:60px;border:3px dashed var(--line);background:none;color:var(--ink);border-radius:14px;font-size:24px;font-weight:800}
+</style>
+<div id="areas"></div>
+<button class="add" id="add">+ Add area / Otra área</button>
+
+<style>
+.waste{margin:16px 0 0}
+.waste p{margin:0 0 6px;font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button{min-height:52px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:24px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.clear{margin-top:18px;width:100%;min-height:48px;background:none;border:2px solid var(--line);border-radius:10px;color:var(--mut);font-size:20px;font-weight:600}
+.sure{display:none;gap:8px;margin-top:8px}
+.sure.on{display:grid;grid-template-columns:1fr 1fr}
+.sure button{min-height:52px;border-radius:10px;font-size:20px;font-weight:800;border:0}
+</style>
+<div class="waste">
+<p>Extra (waste / desperdicio)</p>
+<div class="seg" id="seg"><button data-w="0">0%</button><button data-w="5">+5%</button><button data-w="10">+10%</button></div>
+</div>
+<button class="clear" id="clear">Clear all / Borrar todo</button>
+<div class="sure" id="sure"><button id="yes" style="background:#c8321a;color:#fff">Yes, clear / Sí</button><button id="no" style="background:var(--card);color:var(--ink)">No</button></div>
+</main>
+
+<style>
+.res{position:fixed;left:0;right:0;bottom:0;background:var(--acc);color:var(--accink);padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0003}
+.res div{max-width:560px;margin:0 auto}
+.res .k{font-family:"Barlow Condensed";font-size:20px;font-weight:800;line-height:1}
+.big{font-size:64px;font-weight:800;line-height:1}
+.big small{font-size:30px}
+.res .x{font-size:15px;opacity:.92}
+</style>
+<div class="res" aria-live="polite"><div>
+<div class="k">ORDER / PEDIR</div>
+<div class="big"><span id="order">0</span> <small>yd³</small></div>
+<div class="x" id="detail">Exact / exacto: 0 yd³</div>
+</div></div>
+
+<script>
+{
+const KEY='concreto-v1';
+let S={w:10,a:[{}]};
+const load=d=>{if(d&&Array.isArray(d.a)&&d.a.length)S=d};
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const n=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)&&x>0?x:0};
+const cy=a=>{const L=n(a.lf)+n(a.li)/12,W=n(a.wf)+n(a.wi)/12,D=n(a.d)/12;return L*W*D/27};
+const F=[['lf','li','Length','Largo'],['wf','wi','Width','Ancho']];
+const areas=document.getElementById('areas');
+function draw(){
+ areas.innerHTML=S.a.map((a,i)=>`<div class="area">
+ <div class="top"><b>Area ${i+1}</b><span id="v${i}"></span>${S.a.length>1?`<button class="del" data-del="${i}">Remove / Quitar</button>`:''}</div>
+ ${F.map(([f,ii,es,en])=>`<div class="row"><div class="lbl">${es}<small>${en}</small></div>
+ <div><label for="${f}${i}">ft / pies</label><input id="${f}${i}" data-i="${i}" data-k="${f}" inputmode="decimal" value="${a[f]??''}"></div>
+ <div><label for="${ii}${i}">in / pulg</label><input id="${ii}${i}" data-i="${i}" data-k="${ii}" inputmode="decimal" value="${a[ii]??''}"></div></div>`).join('')}
+ <div class="row"><div class="lbl">Depth<small>Grueso</small></div><div></div>
+ <div><label for="d${i}">in / pulg</label><input id="d${i}" data-i="${i}" data-k="d" inputmode="decimal" value="${a.d??''}"></div></div>
+ </div>`).join('');
+ calc();
+}
+function calc(){
+ let t=0;
+ S.a.forEach((a,i)=>{const v=cy(a);t+=v;const el=document.getElementById('v'+i);if(el)el.textContent=v?v.toFixed(2)+' yd³':''});
+ const w=t*(1+S.w/100),o=Math.ceil(w*4-1e-9)/4;
+ document.getElementById('order').textContent=o?o.toFixed(2).replace(/\.?0+$/,''):'0';
+ document.getElementById('detail').textContent=`Exact / exacto: ${t.toFixed(2)} yd³ · with / con +${S.w}%: ${w.toFixed(2)}`;
+ document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===S.w));
+ save();
+}
+areas.addEventListener('input',e=>{const t=e.target;if(t.dataset.k){S.a[+t.dataset.i][t.dataset.k]=t.value;calc()}});
+areas.addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){S.a.splice(+d,1);draw()}});
+document.getElementById('add').onclick=()=>{S.a.push({});draw();document.getElementById('lf'+(S.a.length-1)).focus()};
+document.getElementById('seg').onclick=e=>{const w=e.target.dataset.w;if(w!==undefined){S.w=+w;calc()}};
+const sure=document.getElementById('sure');
+document.getElementById('clear').onclick=()=>sure.classList.add('on');
+document.getElementById('no').onclick=()=>sure.classList.remove('on');
+document.getElementById('yes').onclick=()=>{S={w:S.w,a:[{}]};sure.classList.remove('on');draw()};
+const h=window.claude?.hot;
+h?.snapshot?.(()=>S);
+if(h?.ready)h.ready(d=>{load(d);draw()});else draw();
+}
+</script>
+</body>
+</html>
